@@ -1,0 +1,82 @@
+# Quantitative Trading Strategy Configuration
+
+data:
+  symbol: "BTC/USDT"
+  start_date: "2023-10-01"
+  end_date: "2024-10-01"
+  timeframe: "1h"
+  exchange: "binance"
+  cache_dir: "data/cache"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+
+features:
+  # Price lags (in hours)
+  price_lags: [1, 2, 4, 8, 24, 48]
+
+  # Rolling window sizes (in hours)
+  volatility_window: 24
+  volume_window: 24
+  price_ma_window: 24
+
+  # Technical indicators
+  rsi_period: 14
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  bb_period: 20
+  bb_std: 2
+  atr_period: 14
+
+  # Feature engineering
+  normalize_window: 720  # 30 days in hours
+  clip_sigma: 3  # Clip outliers at ±3 sigma
+
+model:
+  train_ratio: 0.6
+  validation_ratio: 0.2
+  test_ratio: 0.2
+  random_seed: 42
+
+  # Ridge regression
+  ridge_alphas: [0.01, 0.1, 1.0, 10.0, 100.0]
+
+  # XGBoost
+  xgb_params:
+    objective: "reg:squarederror"
+    learning_rate: 0.01
+    max_depth: 5
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 3
+    gamma: 0.1
+    n_estimators: 1000
+    early_stopping_rounds: 50
+
+  # Neural Network
+  nn_params:
+    hidden_dims: [64, 32]
+    dropout: 0.2
+    learning_rate: 0.001
+    batch_size: 256
+    epochs: 100
+    early_stopping_patience: 10
+
+costs:
+  maker_fee: 0.0001  # 0.01% maker fee
+  taker_fee: 0.0003  # 0.03% taker fee
+  slippage: 0.0002   # 0.02% slippage
+
+strategy:
+  long_threshold: 0.0001   # Enter long if prediction > 0.01%
+  short_threshold: -0.0001 # Enter short if prediction < -0.01%
+
+walk_forward:
+  window_size_months: 6
+  step_months: 1
+
+output:
+  models_dir: "models/saved"
+  outputs_dir: "outputs"
+  save_predictions: true
+  create_visualizations: true
